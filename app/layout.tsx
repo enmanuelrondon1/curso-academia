@@ -1,29 +1,57 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+//app/layout.tsx
+import { Space_Grotesk } from "next/font/google"
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar"
+import { auth } from "@/auth"
 
-import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
+import {Toaster} from "@/components/ui/sonner"
+import { cn } from "@/lib/utils"
+import { AppSidebar } from "@/components/shared/AppSidebar"
+import { Navbar } from "@/components/shared/Navbar"
+import { Footer } from "@/components/shared/Footer"
+import "./globals.css"
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-space-grotesk",
 })
 
-export default function RootLayout({
+export const metadata = {
+  title: "Curso Academia",
+  description: "Aprende las habilidades que necesitas para avanzar tu carrera",
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const session = await auth()
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={cn("antialiased", spaceGrotesk.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <SidebarProvider>
+            <AppSidebar role={session?.user?.role} />
+            <SidebarInset className="flex min-h-svh flex-col">
+              <SidebarTrigger className="m-2" />
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </SidebarInset>
+          </SidebarProvider>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   )
